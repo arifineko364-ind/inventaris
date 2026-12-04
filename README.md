@@ -14,5 +14,5 @@ Sebelum menjalankan aplikasi, pastikan sistem sudah terinstal:
 
 **1. Kompilasi program C dan COBOL:**
 ```bash
-gcc -O2 -Wall -o c/proses_stok .exe/proses_stok.c
+gcc -O2 -Wall -o c/proses_stok c/proses_stok.c
 cobc -x -free -o cobol/lapstok cobol/lapstok.cob
