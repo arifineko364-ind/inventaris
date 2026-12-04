@@ -1,0 +1,36 @@
+# Database
+inventaris.db
+*.db
+*.db-journal
+*.db-wal
+
+# Binary hasil build
+inventaris
+inventaris.exe
+inventaris.app
+app
+c/proses_stok
+c/proses_stok.exe
+cobol/lapstok
+cobol/lapstok.exe
+
+# Tool pihak ketiga (kalau ada di folder)
+sqlite3
+sqlite3.exe
+
+# File sementara / output
+data/*.csv
+data/*.dat
+output/*.txt
+output/*.log
+
+# File OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Go
+*.test

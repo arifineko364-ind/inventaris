@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - Inventaris</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Sistem Informasi Inventaris</h1>
+    <span>{{.User.Nama}} ({{.User.Peran}})</span>
+    <a href="/logout">Logout</a>
+  </header>
+
+  <nav class="tabs">
+    <button onclick="showTab('barang')">Barang</button>
+    <button onclick="showTab('kategori')">Kategori</button>
+    <button onclick="showTab('supplier')">Supplier</button>
+    <button onclick="showTab('transaksi')">Transaksi</button>
+    <button onclick="showTab('analisis')">Analisis (C+COBOL)</button>
+  </nav>
+
+  <!-- ================= TAB BARANG ================= -->
+  <main id="tab-barang" class="tab">
+    <h2>Data Barang</h2>
+    <input id="cari" placeholder="Cari kode/nama..." oninput="loadBarang()">
+    <table id="tblBarang" border="1">
+      <thead>
+        <tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Supplier</th>
+            <th>Stok</th><th>Min</th><th>Harga</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <h3>Tambah Barang</h3>
+    <form id="formTambah">
+      <input name="kode_barang" placeholder="BRG-061" required>
+      <input name="nama_barang" placeholder="Nama" required>
+      <input name="id_kategori" type="number" placeholder="ID kategori" required>
+      <input name="id_supplier" type="number" placeholder="ID supplier" required>
+      <input name="stok" type="number" placeholder="Stok awal" required>
+      <input name="stok_minimum" type="number" placeholder="Stok minimum" required>
+      <input name="harga_satuan" type="number" placeholder="Harga" required>
+      <button>Tambah</button>
+    </form>
+    <div id="msgTambah"></div>
+  </main>
+
+  <!-- ================= TAB KATEGORI ================= -->
+  <main id="tab-kategori" class="tab" style="display:none">
+    <h2>Data Kategori</h2>
+    <table id="tblKategori" border="1">
+      <thead><tr><th>ID</th><th>Nama</th><th>Aksi</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3>Tambah Kategori</h3>
+    <form id="formKategori">
+      <input name="nama_kategori" placeholder="Nama kategori" required>
+      <button>Tambah</button>
+    </form>
+    <div id="msgKategori"></div>
+  </main>
+
+  <!-- ================= TAB SUPPLIER ================= -->
+  <main id="tab-supplier" class="tab" style="display:none">
+    <h2>Data Supplier</h2>
+    <table id="tblSupplier" border="1">
+      <thead><tr><th>ID</th><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Aksi</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3>Tambah Supplier</h3>
+    <form id="formSupplier">
+      <input name="nama_supplier" placeholder="Nama" required>
+      <input name="telepon" placeholder="Telepon">
+      <input name="alamat" placeholder="Alamat">
+      <button>Tambah</button>
+    </form>
+    <div id="msgSupplier"></div>
+  </main>
+
+  <!-- ================= TAB TRANSAKSI ================= -->
+  <main id="tab-transaksi" class="tab" style="display:none">
+    <h2>Catat Transaksi Stok</h2>
+    <form id="formTrx">
+      <input name="id_barang" type="number" placeholder="ID barang" required>
+      <select name="jenis">
+        <option value="MASUK">MASUK</option>
+        <option value="KELUAR">KELUAR</option>
+      </select>
+      <input name="jumlah" type="number" min="1" placeholder="Jumlah" required>
+      <input name="keterangan" placeholder="Keterangan">
+      <button>Simpan</button>
+    </form>
+    <div id="msgTrx"></div>
+
+    <h2>30 Transaksi Terakhir</h2>
+    <table id="tblTrx" border="1">
+      <thead>
+        <tr><th>ID</th><th>Tanggal</th><th>Kode</th><th>Nama</th>
+            <th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <!-- ================= TAB ANALISIS ================= -->
+  <main id="tab-analisis" class="tab" style="display:none">
+    <h2>Analisis Stok (Go + C + COBOL)</h2>
+    <button id="btnAnalisis">Jalankan Analisis</button>
+    <button id="btnLaporan">Lihat Laporan Terakhir</button>
+    <pre id="hasilAnalisis"></pre>
+  </main>
+
+  <script>
+    // ---------- Tab switching ----------
+    function showTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.style.display = 'none');
+      document.getElementById('tab-' + name).style.display = 'block';
+      if (name === 'barang') loadBarang();
+      if (name === 'kategori') loadKategori();
+      if (name === 'supplier') loadSupplier();
+      if (name === 'transaksi') loadTransaksi();
+    }
+
+    // ---------- BARANG ----------
+    let daftarBarang = [];
+
+    function loadBarang() {
+      fetch('/api/barang').then(r => r.json()).then(list => {
+        daftarBarang = list;
+        const kw = (document.getElementById('cari').value || '').toLowerCase();
+        const tbody = document.querySelector('#tblBarang tbody');
+        tbody.innerHTML = '';
+        list
+          .filter(b => !kw || b.kode_barang.toLowerCase().includes(kw)
+                       || b.nama_barang.toLowerCase().includes(kw))
+          .forEach(b => {
+            tbody.innerHTML += `<tr>
+              <td>${b.kode_barang}</td>
+              <td>${b.nama_barang}</td>
+              <td>${b.nama_kategori}</td>
+              <td>${b.nama_supplier}</td>
+              <td>${b.stok}</td>
+              <td>${b.stok_minimum}</td>
+              <td>${b.harga_satuan}</td>
+              <td>${b.status_stok}</td>
+              <td>
+                <button onclick="ubahBarang(${b.id_barang})">Ubah</button>
+                <button onclick="hapusBarang(${b.id_barang})">Hapus</button>
+              </td>
+            </tr>`;
+          });
+      });
+    }
+
+    function ubahBarang(id) {
+      const b = daftarBarang.find(x => x.id_barang === id);
+      if (!b) return;
+      const nama = prompt('Nama baru:', b.nama_barang);
+      if (nama === null) return;
+      const stokMin = prompt('Stok minimum baru:', b.stok_minimum);
+      if (stokMin === null) return;
+      const harga = prompt('Harga baru:', b.harga_satuan);
+      if (harga === null) return;
+      fetch('/api/barang/update', {
+        method: 'POST',
+        body: new URLSearchParams({
+          id_barang: id, nama_barang: nama,
+          stok_minimum: stokMin, harga_satuan: harga
+        })
+      }).then(r => {
+        if (r.ok) { loadBarang(); alert('Berhasil diubah'); }
+        else r.text().then(t => alert('Error: ' + t));
+      });
+    }
+
+    function hapusBarang(id) {
+      if (!confirm('Hapus barang ini?')) return;
+      fetch('/api/barang/delete', {
+        method: 'POST',
+        body: new URLSearchParams({ id_barang: id })
+      }).then(r => {
+        if (r.ok) { loadBarang(); alert('Berhasil dihapus'); }
+        else r.text().then(t => alert('Error: ' + t));
+      });
+    }
+
+    document.getElementById('formTambah').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/barang/create', {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(e.target))
+      });
+      const out = document.getElementById('msgTambah');
+      if (res.ok) {
+        out.innerHTML = '<p style="color:green">Barang ditambahkan</p>';
+        e.target.reset();
+        loadBarang();
+      } else {
+        out.innerHTML = '<p style="color:red">' + await res.text() + '</p>';
+      }
+    });
+
+    // ---------- KATEGORI ----------
+    function loadKategori() {
+      fetch('/api/kategori').then(r => r.json()).then(list => {
+        const tbody = document.querySelector('#tblKategori tbody');
+        tbody.innerHTML = '';
+        list.forEach(k => {
+          tbody.innerHTML += `<tr>
+            <td>${k.id_kategori}</td>
+            <td>${k.nama_kategori}</td>
+            <td><button onclick="hapusKategori(${k.id_kategori})">Hapus</button></td>
+          </tr>`;
+        });
+      });
+    }
+
+    function hapusKategori(id) {
+      if (!confirm('Hapus kategori ini?')) return;
+      fetch('/api/kategori/delete', {
+        method: 'POST',
+        body: new URLSearchParams({ id_kategori: id })
+      }).then(r => {
+        if (r.ok) loadKategori();
+        else r.text().then(t => alert('Error: ' + t));
+      });
+    }
+
+    document.getElementById('formKategori').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/kategori/create', {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(e.target))
+      });
+      const out = document.getElementById('msgKategori');
+      if (res.ok) { out.innerHTML = 'OK'; e.target.reset(); loadKategori(); }
+      else out.innerHTML = '<span style="color:red">' + await res.text() + '</span>';
+    });
+
+    // ---------- SUPPLIER ----------
+    function loadSupplier() {
+      fetch('/api/supplier').then(r => r.json()).then(list => {
+        const tbody = document.querySelector('#tblSupplier tbody');
+        tbody.innerHTML = '';
+        list.forEach(s => {
+          tbody.innerHTML += `<tr>
+            <td>${s.id_supplier}</td>
+            <td>${s.nama_supplier}</td>
+            <td>${s.telepon}</td>
+            <td>${s.alamat}</td>
+            <td><button onclick="hapusSupplier(${s.id_supplier})">Hapus</button></td>
+          </tr>`;
+        });
+      });
+    }
+
+    function hapusSupplier(id) {
+      if (!confirm('Hapus supplier ini?')) return;
+      fetch('/api/supplier/delete', {
+        method: 'POST',
+        body: new URLSearchParams({ id_supplier: id })
+      }).then(r => {
+        if (r.ok) loadSupplier();
+        else r.text().then(t => alert('Error: ' + t));
+      });
+    }
+
+    document.getElementById('formSupplier').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/supplier/create', {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(e.target))
+      });
+      const out = document.getElementById('msgSupplier');
+      if (res.ok) { out.innerHTML = 'OK'; e.target.reset(); loadSupplier(); }
+      else out.innerHTML = '<span style="color:red">' + await res.text() + '</span>';
+    });
+
+    // ---------- TRANSAKSI ----------
+    function loadTransaksi() {
+      fetch('/api/transaksi').then(r => r.json()).then(list => {
+        const tbody = document.querySelector('#tblTrx tbody');
+        tbody.innerHTML = '';
+        list.forEach(t => {
+          tbody.innerHTML += `<tr>
+            <td>${t.id_transaksi}</td>
+            <td>${t.tanggal}</td>
+            <td>${t.kode_barang}</td>
+            <td>${t.nama_barang}</td>
+            <td>${t.jenis}</td>
+            <td>${t.jumlah}</td>
+            <td>${t.keterangan}</td>
+          </tr>`;
+        });
+      });
+    }
+
+    document.getElementById('formTrx').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/transaksi/create', {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(e.target))
+      });
+      const out = document.getElementById('msgTrx');
+      if (res.ok) {
+        const data = await res.json();
+        out.innerHTML = `<p style="color:green">OK: stok ${data.stok_sebelum} → ${data.stok_sesudah}</p>`;
+        e.target.reset();
+        loadTransaksi();
+      } else {
+        out.innerHTML = '<p style="color:red">' + await res.text() + '</p>';
+      }
+    });
+
+    // ---------- ANALISIS ----------
+    document.getElementById('btnAnalisis').addEventListener('click', async () => {
+      const pre = document.getElementById('hasilAnalisis');
+      pre.textContent = 'Menjalankan Go → C → COBOL...';
+      const res = await fetch('/api/analisis');
+      pre.textContent = res.ok ? await res.text() : 'ERROR: ' + await res.text();
+      loadBarang();
+    });
+
+    document.getElementById('btnLaporan').addEventListener('click', async () => {
+      const pre = document.getElementById('hasilAnalisis');
+      const res = await fetch('/api/laporan');
+      pre.textContent = res.ok ? await res.text() : 'ERROR: ' + await res.text();
+    });
+
+    // ---------- Init ----------
+    loadBarang();
+  </script>
+</body>
+</html>

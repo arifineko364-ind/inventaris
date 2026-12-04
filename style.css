@@ -1,0 +1,68 @@
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: #f4f4f9;
+  color: #222;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: #4b2e83;
+  color: white;
+}
+header h1 { font-size: 18px; margin: 0; flex: 1; }
+header a { color: #ffd; }
+main { padding: 24px; max-width: 1200px; margin: auto; }
+h2 { border-bottom: 2px solid #4b2e83; padding-bottom: 4px; }
+table { border-collapse: collapse; width: 100%; background: white; margin-bottom: 24px; }
+th, td { padding: 6px 10px; border: 1px solid #ccc; font-size: 14px; text-align: left; }
+th { background: #eee; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+input, select, button { padding: 6px 10px; font-size: 14px; }
+button { background: #4b2e83; color: white; border: none; cursor: pointer; }
+button:hover { background: #3a2266; }
+pre {
+  background: #1e1e1e;
+  color: #d4d4d4;
+  padding: 16px;
+  overflow-x: auto;
+  border-radius: 6px;
+  font-size: 12px;
+  max-height: 500px;
+}
+.login-box {
+  max-width: 360px;
+  margin: 100px auto;
+  padding: 32px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+  text-align: center;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 24px;
+  background: #3a2266;
+}
+.tabs button {
+  background: #4b2e83;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  cursor: pointer;
+  border-radius: 4px 4px 0 0;
+}
+.tabs button:hover { background: #5c3aa0; }
+table button {
+  padding: 4px 8px;
+  font-size: 12px;
+  margin: 0 2px;
+}
+.login-box input { width: 100%; margin-bottom: 12px; }
+.login-box button { width: 100%; padding: 10px; }
+.error { color: #c00; }
+.hint { color: #888; font-size: 12px; margin-top: 16px; }
