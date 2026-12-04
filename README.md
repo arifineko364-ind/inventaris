@@ -2,14 +2,7 @@
 
 Proyek Akhir Mata Kuliah Algoritma dan Pemrograman 3 
 Universitas Gunadarma
-
-## 👥 Anggota Kelompok
-1. [Nama Anggota 1] - [NPM] (Ketua - Go Utama & Integrasi)
-2. [Nama Anggota 2] - [NPM] (Go - Data Master)
-3. [Nama Anggota 3] - [NPM] (Go - Database & Transaksi)
-4. [Nama Anggota 4] - [NPM] (C - Proses Stok)
-5. [Nama Anggota 5] - [NPM] (COBOL - Laporan)
-6. [Nama Anggota 6] - [NPM] (Data & Pengujian)
+Kelompok 5
 
 ## 🛠️ Prasyarat
 Sebelum menjalankan aplikasi, pastikan sistem sudah terinstal:
